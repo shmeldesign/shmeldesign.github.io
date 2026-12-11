@@ -131,6 +131,7 @@ function fitHeadline() {
       if (sameLine(n, r)) x1 = Math.max(x1, n.left - 0.04 * fs + 1);   // up to the next block, 1px under it
     }
     x0 = Math.max(x0, left);   // a block that starts a line starts exactly on the margin
+    if (x1 > right - 0.15 * fs) x1 = right;   // and none runs past the right margin: one that nearly reaches it ends exactly on it
     if (desktop() && e.dataset.y) {
       const [t, b] = e.dataset.y.split(' ').map(Number);   // the height comes from the design
       y0 = H.top + t * k;
@@ -564,6 +565,16 @@ work.querySelectorAll('.next-project').forEach((a) => a.addEventListener('click'
   e.preventDefault();
   go('#' + a.dataset.case);
 }));
+
+// a project that isn't ready: a tap or click says "Coming soon" for a moment
+document.querySelectorAll('.rail .soon').forEach((el) => {
+  let t;
+  el.addEventListener('click', () => {
+    el.classList.add('show');
+    clearTimeout(t);
+    t = setTimeout(() => el.classList.remove('show'), 2000);
+  });
+});
 
 // the folded sidebar's empty space (desktop) takes you back to the project list, nothing open
 rail.addEventListener('click', (e) => {
