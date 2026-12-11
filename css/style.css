@@ -1,0 +1,546 @@
+/* shmel.design
+   One typeface (Switzer), four type styles, an 8px spacing unit, a 12 / 8 / 4 column grid.
+   Desktop sizes are drawn at 1280px wide (MacBook Air 13"), phones at 393px (iPhone 15). */
+
+:root {
+  --hero: 75;       /* desktop landing size at 1280; js sets it so line 1 ends where the design has it */
+  --hero-lh: 86;    /* desktop landing line spacing at 1280 */
+  /* colour */
+  --ink: #262626;
+  --paper: #F5F3EF;        /* warm paper, not screen white (was #FFFFFF) */
+  --muted: #767676;
+  --hairline: #E3E0DA;      /* dividers and empty image slots, warmed to sit on the paper (was #e5e5e5) */
+  --wall: #bdbdbd;          /* shows until the wall photo loads */
+
+  /* type: the only four text styles on the site. Phone values here, desktop below. */
+  --font: "Switzer", "Helvetica Neue", Arial, sans-serif;   /* the Russian page adds Golos Text for Cyrillic, see :lang(ru) */
+  --display: clamp(36px, calc(var(--vw) * 40 / 393), 60px);  --display-lh: 1.1;   /* 40 medium at 393 */
+  --large: 24px;  --large-lh: 32px;    /* regular */
+  --body: 20px;   --body-lh: 28px;     /* regular */
+  --small: 16px;  --small-lh: 24px;    /* regular — the same on every screen, so long paragraphs read easily on phones */
+
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 64px;    /* 96 on desktop */
+  --space-9: 80px;    /* 128 on desktop */
+  --space-10: clamp(112px, 15vw, 192px);
+  --bar: var(--space-7);            /* height of every top and bottom bar on phones */
+
+  /* grid (mobile first) */
+  --cols: 4;
+  --gutter: 16px;
+  --margin: 16px;
+
+  /* full-width 12-column measurements (JS keeps --vw exact) */
+  --vw: 100vw;
+  --col: calc((var(--vw) - 2 * var(--margin) - 11 * var(--gutter)) / 12);
+  --rail: calc(var(--margin) + 3 * var(--col) + 2 * var(--gutter)); /* open sidebar: margin + 3 columns */
+  --fold: calc(var(--margin) + var(--col));                         /* folded sidebar: margin + 1 column */
+
+  /* motion: a short, neutral ease — not floaty, not robotic */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --move: 0.6s;
+  --quick: 0.2s;
+}
+@media (min-width: 600px)  { :root { --cols: 8;  --gutter: 24px; --margin: 24px; } }
+@media (min-width: 1024px) {
+  :root {
+    --cols: 12; --gutter: 32px; --margin: 32px;
+    --display: 75px; --display-lh: 1.1;   /* 75 medium, 110% — same proportion as on phones */
+    --large: 32px;   --large-lh: 40px;
+    --body: 24px;    --body-lh: 32px;
+    --small: 16px;   --small-lh: 24px;
+    --space-8: 96px; --space-9: 128px;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+p, h1, h2, h3, h4, ul, ol, figure, blockquote { margin: 0; }
+.no-anim, .no-anim * { transition: none !important; }
+:root:lang(ru) { --font: "Switzer", "Golos Text", "Helvetica Neue", Arial, sans-serif; --hero: 58; --hero-lh: 77.5; }   /* Russian headline: its first line runs to the margin (js), lines 77.5px apart, as in its own design */
+/* Switzer has no Cyrillic, so Russian letters are set in Golos Text (Latin stays Switzer). from-font scales Golos
+   so its lowercase is exactly as tall as Switzer's: both alphabets look the same size in every style,
+   and every size and line spacing stays the site's own */
+:lang(ru) body { font-size-adjust: from-font; }
+
+/* ---------- the four type styles ---------- */
+.display { font-size: var(--display); line-height: var(--display-lh); font-weight: 500; letter-spacing: -0.01em; }
+.large   { font-size: var(--large);   line-height: var(--large-lh);   font-weight: 400; letter-spacing: -0.01em; }
+.body    { font-size: var(--body);    line-height: var(--body-lh);    font-weight: 400; }
+.small   { font-size: var(--small);   line-height: var(--small-lh);   font-weight: 400; }
+.muted   { color: var(--muted); }
+
+/* ---------- hidden words ---------- */
+/* An ink block covers each hidden word, punctuation included. It runs to the margin when the word ends a line.
+   On the desktop landing each block sits exactly where it is in the 1280 design (js reads data-box).
+   Hover, tap or Enter removes it at once; it snaps back 5 seconds later.
+   "play." is drawn in tiny pixels instead (js) and dissolves when clicked. */
+.hide { position: relative; display: inline-block; cursor: default; outline: none; }
+.hide::after {
+  content: "";
+  position: absolute;
+  left: var(--bx, -0.04em);
+  top: var(--by, 0);
+  width: var(--bw, calc(100% + 0.08em));
+  height: var(--bh, 100%);
+  background: var(--ink);
+}
+.hide.open::after { visibility: hidden; }
+.hide.pixelated::after { background: transparent; visibility: visible; }   /* keeps the hover area, the canvas is the block */
+.hide.play { touch-action: none; }
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }   /* the play block's burst, above everything, never in the way of a tap */
+.pixels { position: absolute; pointer-events: none; }
+.hide:focus-visible { box-shadow: 0 2px 0 var(--ink); }
+.measuring .pixels, .measuring .hide::after { display: none; }   /* while js measures the text */
+
+/* =========================================================
+   Two fixed screens: the landing and the work area.
+   Nothing scrolls on the landing; "Recent projects" slides the work area up.
+   ========================================================= */
+html, body { height: 100%; overflow: hidden; }
+.hero, .work {
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  transition: transform var(--move) var(--ease);
+}
+.work { transform: translateY(100%); overflow: hidden; }
+.view-work .hero { transform: translateY(-100%); }
+.view-work .work { transform: none; }
+
+/* ---------- landing (phones first) ---------- */
+.hero {
+  padding: var(--space-5) var(--margin) 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr var(--bar);
+  grid-template-areas: "head head" "links links" ". ." "work lang";
+  align-items: center;
+  overflow: hidden;
+}
+.hero h1 { grid-area: head; align-self: start; }
+/* blocks: full line height, nudged down so descenders (p, y, g) stay covered; lines touch */
+.hero .hide::after { top: var(--by, 0.08em); }
+.hero-links { grid-area: links; list-style: none; padding: 0; display: flex; justify-content: space-between; margin-top: var(--space-5); align-self: start; }
+.hero .to-work { grid-area: work; }
+.hero .lang { grid-area: lang; }
+@media (hover: hover) { .hero a:hover { color: var(--muted); } }
+
+/* desktop: the composition is fixed — same words end each line, sizes scale from 1280px */
+@media (min-width: 1024px) {
+  .hero {
+    padding: var(--margin);
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "head head head" ". . ." "work links lang";
+    align-items: baseline;
+  }
+  .hero .display {
+    font-size: calc(var(--vw) * var(--hero) / 1280);   /* about 78px at 1280; js sets it so line 1 ends on the design's "I" */
+    line-height: calc(var(--vw) * var(--hero-lh) / 1280);   /* 86px at 1280 in English, 81px in Russian, as designed */
+    letter-spacing: 0;
+  }
+  .hero .line { display: block; width: max-content; white-space: nowrap; }
+  .hero-links { margin: 0; justify-self: end; gap: var(--space-4); }
+  .hero .lang { margin-left: var(--space-6); }   /* the language switch, set a little apart from the links */
+}
+
+/* ---------- work area: list → case study ---------- */
+.rail {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  z-index: 10;
+  background: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+/* each project: its title, and the kind of work in small grey type just under it */
+.rail ol { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
+.rail .item { display: grid; gap: var(--space-2); }
+.rail .kind { font-size: var(--small); line-height: var(--small-lh); color: var(--muted); }
+.rail .title, .rail .kind { transition: opacity var(--quick) var(--ease); }
+.rail .thumb { display: none; }
+@media (hover: hover) { .rail a:hover, .rail button:hover { color: var(--muted); } }   /* on phones a tap isn't a hover: the tapped number doesn't stay grey */
+.rail .home-v, .rail .close { display: none; }
+.home { position: relative; }   /* "↑ Go back" is the same size as the project titles, like "Recent projects ↓" on the landing */
+.home-h { display: flex; gap: var(--space-4); }
+@media (hover: hover) { .lang:hover { color: var(--muted); } }
+
+/* the selected project stays ink; the others go grey once a case is open */
+.case .rail li { color: var(--muted); }
+.case .rail li.current { color: var(--ink); }
+
+.scroller { position: absolute; inset: 0; overflow: hidden; overflow-anchor: none; }
+.case-shown .scroller { overflow-x: hidden; overflow-y: auto; }
+
+.project { display: none; }            /* one project at a time: the one previewed or open */
+.project.active { display: block; }
+.cover { position: relative; overflow: hidden; height: 0; }
+.cover img {                            /* 2px of bleed on every side: no hairline gaps at the screen edge */
+  position: absolute; top: -2px; left: -2px;
+  width: calc(100% + 4px); height: calc(100% + 4px); max-width: none;
+  object-fit: cover; object-position: 50% 50%;
+}
+.case-body { display: none; }
+.case-shown .case-body { display: grid; }
+.veil { display: none; }
+
+/* end of a project: "Get in touch" on the left, the next project in the text column */
+.case-end {
+  display: grid; grid-template-columns: subgrid; row-gap: var(--space-3);
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+.get-in-touch { grid-column: 1 / span 5; justify-self: start; }
+.next-project { grid-column: 7 / -1; }
+@media (hover: hover) { .get-in-touch:hover, .next-project:hover { color: var(--muted); } }
+
+/* ---------- contacts: the page turns to ink, like a block coming down ---------- */
+/* "Get in touch" stays exactly where it was and turns white; the contacts appear to its right,
+   starting on the same line (js places both). Click it again, click the ink or press Esc to close. */
+.contact { position: fixed; inset: 0; z-index: 50; background: var(--ink); color: var(--paper); }
+.contact[hidden] { display: none; }
+.contact-label, .contact-list { position: absolute; }
+.contact-list { list-style: none; margin: 0; padding: 0; }
+.contact-list li[hidden] { display: none; }
+.contact-list a:focus-visible { color: rgba(255, 255, 255, 0.55); outline: none; }
+@media (hover: hover) { .contact-label:hover, .contact-list a:hover { color: rgba(255, 255, 255, 0.55); } }
+/* arrows say where a link goes: ↓ down the page, → to another page or project, ↗ off the site.
+   ↗ is the font's own → turned 45°, so all three arrows are one drawing */
+.hero-links a::after, .contact-list a::after {
+  content: '→'; display: inline-block; margin-left: 0.2em; transform: rotate(-45deg);
+}
+.hero-links a, .contact-list a { white-space: nowrap; }
+@media (max-width: 599px) { .hero-links a::after { content: none; } }   /* phones: the four names fill the row edge to edge, with no room for arrows */
+.contact-open, .contact-open body { overflow: hidden; }
+
+/* ---------- picture viewer: click a picture in a project to see it on its own ---------- */
+/* The project stays behind a dark, blurred veil; the picture sits in the middle.
+   Scroll or pinch to zoom, drag to look around, click or tap the picture to zoom in and out,
+   click the veil, the cross or press Esc to close. */
+.case-body img { cursor: zoom-in; }
+.viewer {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  background: rgba(38, 38, 38, 0.6);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  overflow: hidden; touch-action: none;
+}
+.viewer[hidden] { display: none; }
+.viewer:focus { outline: none; }
+.viewer img {
+  max-width: calc(100vw - 2 * var(--space-7)); max-height: calc(100vh - 2 * var(--space-7));
+  max-height: calc(100svh - 2 * var(--space-7));
+  width: auto; height: auto;
+  transform-origin: 0 0; cursor: zoom-in; user-select: none; -webkit-user-drag: none;
+}
+.viewer.zoomed img { cursor: grab; }
+.viewer.dragging img { cursor: grabbing; }
+.viewer img.on-paper { background: var(--paper); }   /* ink drawings on transparent (portraits, the logo) */
+.viewer-close {                      /* exactly where the project page's cross sits: centred in the top bar, on the right margin */
+  position: absolute; top: calc((var(--bar) - var(--space-4)) / 2 - var(--space-2)); right: calc(var(--margin) - var(--space-2));
+  padding: var(--space-2); color: var(--paper);
+}
+.viewer-close svg { display: block; width: var(--space-4); height: var(--space-4); }
+@media (hover: hover) { .viewer-close:hover { color: rgba(255, 255, 255, 0.55); } }
+/* the little me: works away in the corner, looks up and waves when a contact is hovered (img/me/idle.gif, wave.gif) */
+.contact-me {
+  position: absolute; right: var(--margin); bottom: var(--margin);
+  width: calc(3 * var(--col) + 2 * var(--gutter));   /* three columns wide */
+  height: auto; pointer-events: none;
+}
+.contact-me[hidden] { display: none; }
+
+@media (min-width: 1024px) {
+  /* the folded sidebar: its empty space takes you back to the project list */
+  .case .rail { cursor: pointer; }
+}
+
+/* ---------- desktop ---------- */
+@media (min-width: 1024px) {
+  .rail {
+    width: var(--rail);
+    padding: var(--space-5) 0 var(--space-5) var(--margin);
+    transition: width var(--move) var(--ease), box-shadow var(--quick) var(--ease);
+  }
+
+  .work-main { margin-left: var(--rail); transition: margin-left var(--move) var(--ease); }
+  .cover {
+    height: 100vh; height: 100svh;
+    opacity: 0;                                  /* the preview appears and disappears at once, like the blocks */
+    transition: height var(--move) var(--ease);
+  }
+  .cover img { transition: object-position var(--move) var(--ease); }
+  .work.preview .cover { opacity: 1; }
+
+  .case .rail { width: var(--fold); }
+  .case .rail .title, .case .rail .kind, .case .rail .home-h { opacity: 0; transition-delay: 0s; }
+  .case .rail .home-h { position: absolute; left: 0; bottom: 0; }
+  .case .rail .home-v { display: block; writing-mode: vertical-rl; transform: rotate(180deg); align-self: flex-start; }
+  .case .work-main { margin-left: var(--fold); }
+  .case .cover { opacity: 1; height: calc((var(--vw) - var(--fold)) * 304 / 1112); }
+  .case .cover img { object-position: var(--focus, 50% 19%); }   /* set --focus on a cover img to move its crop */
+
+  /* folded sidebar opens as a drawer over the page (armed once the opening move is done) */
+  .case .rail.armed:hover, .case .rail.armed:has(:focus-visible) { width: var(--rail); box-shadow: 1px 0 0 var(--hairline); }
+  .case .rail.armed:hover :is(.title, .kind, .home-h), .case .rail.armed:has(:focus-visible) :is(.title, .kind, .home-h) { opacity: 1; transition-delay: var(--quick); }
+  .case .rail.armed:hover .home-v, .case .rail.armed:has(:focus-visible) .home-v { display: none; }
+  .case .veil { display: block; position: absolute; inset: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 60%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--quick) var(--ease); }
+  .case .rail.armed:hover ~ .veil, .case .rail.armed:has(:focus-visible) ~ .veil { opacity: 1; }
+
+  .case-body {
+    --pad-l: var(--gutter); --pad-r: var(--margin);
+    width: calc(var(--vw) - var(--fold));      /* already at its final width, so it slides without reflowing */
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding: var(--space-6) var(--margin) var(--space-10) var(--gutter);
+  }
+  .case-body > * { grid-column: 1 / -1; }
+}
+
+/* ---------- case study content ---------- */
+.case-title { margin-bottom: var(--space-6); }
+
+.meta { display: grid; grid-template-columns: subgrid; margin-bottom: var(--space-8); row-gap: var(--space-4); }
+.meta dl { margin: 0; }
+.meta dt { margin-bottom: var(--space-2); }
+.meta dd { margin: 0; }
+.meta-project  { grid-column: 1 / span 5; }
+.meta-role     { grid-column: 7 / span 2; }
+.meta-timeline { grid-column: 9 / span 2; }
+
+.section { display: grid; grid-template-columns: subgrid; margin-bottom: var(--space-8); row-gap: var(--space-6); }
+.section .lead { grid-column: 1 / span 5; }
+.section .lead, .section .aside h3, .persona h4, .flow h4, .swatch .body { font-weight: 500; }   /* every heading at this size is medium; regular at this size means a highlight */
+.section .side { grid-column: 7 / span 5; display: grid; gap: var(--space-4); align-content: start; }
+.section .full { grid-column: 1 / -1; }
+.section .quote { margin-block: var(--space-2); }
+.section .quote, .question { font-weight: 400; }   /* highlights (a key question, a quote): the title's size, one weight down — the weight of the text */
+.section .left { grid-column: 1 / span 4; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4); }   /* a title with a footnote: the footnote sits at the bottom of the left column */
+.section .note { border-left: 1px solid var(--muted); padding-left: var(--space-3); }   /* footnote: grey, with the same rule as a highlighted question */
+
+.fig { width: 100%; object-fit: cover; }
+.case-body img:not(.frame, .wall *) { mix-blend-mode: multiply; }   /* white backgrounds inside pictures take on the paper colour instead of showing as white boxes */
+.r-bangkok   { aspect-ratio: 488 / 304; }
+.r-logo      { aspect-ratio: 488 / 256; }
+.r-type      { aspect-ratio: 488 / 192; }
+/* full width = 11 columns (1112 at 1280); heights on the 8px grid */
+.r-moodboard { aspect-ratio: 1112 / 296; }
+.r-palette   { aspect-ratio: 1112 / 416; }
+.r-wrist     { aspect-ratio: 1112 / 392; }
+.r-texture   { aspect-ratio: 254 / 192; }
+/* Daily Glimpse (the pictures' own proportions) */
+.r-ecosystem   { aspect-ratio: 2376 / 1718; }
+.r-competitors { aspect-ratio: 1603 / 774; }
+.r-structure   { aspect-ratio: 2139 / 1734; }
+.fig-logo      { width: 100%; height: auto; margin-block: var(--space-4); }
+
+.swatches { display: grid; gap: var(--space-3); }
+/* the palette drawn in code from the same hex codes as the swatches, so the colours are exact */
+.palette { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+
+/* ---------- shared case-study parts (used by Daily Glimpse) ---------- */
+strong { font-weight: 500; }
+.accent { color: var(--accent); }
+.section.ruled { border-top: 1px solid var(--hairline); padding-top: var(--space-7); }
+
+/* text on the left (3 columns), a picture on the right (columns 5–11) */
+.section .aside { grid-column: 1 / span 3; display: grid; gap: var(--space-4); align-content: start; }
+.section .wide  { grid-column: 5 / -1; }
+
+/* a number shown as a bar: accent for the share, ink for the rest */
+.stat { display: grid; gap: var(--space-3); }
+.bar {
+  height: var(--space-6);
+  display: flex; align-items: center;
+  padding-left: var(--space-3);
+  color: var(--paper);
+  background: linear-gradient(to right, var(--accent) var(--v), var(--ink) var(--v));
+}
+.question { border-left: 1px solid var(--muted); padding-left: var(--space-3); }
+
+/* personas: name and portrait | quote, then behaviours and workarounds side by side */
+.persona .who { grid-column: 1 / span 3; grid-row: 1 / span 2; display: grid; gap: var(--space-4); align-content: start; justify-items: center; text-align: center; }
+.persona .portrait { width: 75%; }
+.persona .say { grid-column: 4 / -1; margin: 0; }
+.persona .say::before {                 /* the quote mark from the design (img/glimpse/quote.png), cap height, on the baseline */
+  content: "";
+  display: inline-block;
+  width: 1em; height: 0.7em;
+  margin-right: 0.3em;
+  background: url(../img/glimpse/quote.png) left bottom / contain no-repeat;
+}
+.traits { grid-column: 4 / -1; display: grid; grid-template-columns: subgrid; }
+.traits .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-block: var(--space-4); }
+.traits .row + .row { border-top: 1px solid var(--hairline); }
+.traits .row > :first-child { grid-column: 1 / span 4; }
+.traits .row > :last-child  { grid-column: 5 / span 4; }
+.traits .head { padding-top: 0; }
+
+/* app screens: a dark full-bleed band, one flow at a time; the arrow moves on and loops */
+.flows {
+  grid-column: 1 / -1;
+  position: relative;
+  margin: 0 calc(-1 * var(--pad-r)) var(--space-8) calc(-1 * var(--pad-l));
+  background: var(--ink);
+  color: var(--paper);
+}
+.flows-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.flows-track::-webkit-scrollbar { display: none; }
+.flow {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: repeat(var(--flow-cols, 11), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--space-5);
+  align-items: start;
+  align-content: start;               /* a shorter slide keeps its screens up top instead of spreading them down */
+  padding: var(--space-5) var(--pad-r) var(--space-7) var(--pad-l);
+}
+.flow h4 { grid-column: 1 / span 3; margin: 0; }   /* title sits a step above the screens, near the band's top edge */
+.frames { grid-column: 4 / span 7; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); margin-top: calc(var(--space-7) - var(--space-5)); }
+.frame { width: 100%; border-radius: 9.46% / 4.35%; }   /* the screens' own corner (56px on a 592 × 1286 screen), so every frame, 2.1 included, gets the same one */
+.flows-next, .flows-prev {
+  position: absolute; top: 50%;
+  transform: translateY(-50%);
+  width: var(--space-6); height: var(--space-6);
+  display: grid; place-items: center;
+  color: var(--paper);
+}
+.flows-next { right: var(--pad-r); }
+.flows-prev { left: var(--pad-l); }
+.flows-prev[hidden] { display: none; }   /* no way back from step 1 */
+.flows-next svg, .flows-prev svg { width: var(--space-5); height: var(--space-5); }
+.flows-next, .flows-prev, .viewer-close, .contact-label, .get-in-touch { -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .flows-next:hover, .flows-prev:hover { color: var(--muted); } }   /* on phones a tap isn't a hover, so nothing stays grey */
+.swatch { height: 120px; padding: var(--space-3); display: flex; flex-direction: column; justify-content: space-between; }
+.swatch .small { align-self: flex-end; }
+.swatch[data-light] { color: var(--paper); }
+
+.row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
+.stack { display: grid; gap: var(--space-5); }
+.learnings { padding-left: 1.1em; display: grid; gap: var(--space-2); }
+
+/* posters and tickets on a concrete wall: 456 | 200 | 456 at 1112 wide.
+   The posters set the wall's height and run edge to edge, top to bottom; the concrete shows only in the middle
+   column and between the tickets, which sit flush with the top and bottom of the poster beside them */
+.wall {
+  display: grid;
+  grid-template-columns: 456fr 200fr 456fr;
+  background: var(--wall) center / cover no-repeat;
+}
+.wall > :first-child { grid-column: 1; }
+.wall > :last-child  { grid-column: 3; }
+.wall .fig { display: block; height: auto; }
+.tickets { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); }
+
+/* ---------- tablet and phones ---------- */
+@media (max-width: 1023px) {
+  /* project list: title, its kind of work, then a full-bleed picture; "↑ Go back" bar at the bottom */
+  .rail { right: 0; white-space: normal; }
+  .rail ol {
+    flex: 1; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-5) 0;
+    gap: var(--space-5);
+    align-content: start;
+  }
+  .rail .item { gap: 0; }
+  .rail .label, .rail .kind { padding: 0 var(--margin); }
+  .rail .kind { margin-top: var(--space-2); }
+  .rail .thumb { display: block; aspect-ratio: 1150 / 755; margin-top: var(--space-4); background: var(--hairline); overflow: hidden; }
+  .rail .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .home { flex: none; height: var(--bar); padding: 0 var(--margin); display: flex; align-items: center; }
+  .home-h { flex: 1; justify-content: space-between; }
+
+  /* project page: numbers on the left, a cross on the right */
+  .case .rail {
+    bottom: auto; height: var(--bar);
+    flex-direction: row; align-items: center;
+    padding: 0 var(--margin);
+    box-shadow: 0 1px 0 var(--hairline);
+  }
+  .case .rail ol { flex: none; overflow: visible; padding: 0; display: flex; gap: var(--space-4); }
+  .case .rail .label { padding: 0; }
+  .case .rail :is(.title, .kind, .thumb, .home) { display: none; }
+  .case .rail .close { display: block; margin-right: calc(-1 * var(--space-2)); padding: var(--space-2); }
+  .close svg { display: block; width: var(--space-4); height: var(--space-4); }
+  .case .scroller { top: var(--bar); }
+
+  .case .cover { height: calc(var(--vw) / 2); }   /* list → project is a straight cut, no animation */
+
+  .case-body {
+    --pad-l: var(--margin); --pad-r: var(--margin);
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding: var(--space-5) var(--margin) var(--space-10);
+  }
+  .case-title { margin-bottom: var(--space-5); }   /* the project's name keeps the display style, as on the landing */
+  .case-body > *, .meta, .section { grid-column: 1 / -1; }
+  .meta { margin-bottom: var(--space-7); }
+  .section { margin-bottom: var(--space-7); row-gap: var(--space-3); }   /* a title sits 16px above its text, sections 64px apart: clearly grouped */
+  .section .aside { gap: var(--space-3); }
+  .meta-project { grid-column: 1 / -1; }
+  .meta-role { grid-column: 1 / span 2; }
+  .meta-timeline { grid-column: 3 / span 2; }
+  .section .lead, .section .side, .section .full, .section .aside, .section .wide { grid-column: 1 / -1; }
+  .section .left { display: contents; }
+  .section .note { order: 1; grid-column: 1 / -1; }   /* on phones the footnote follows the paragraph */
+  .section.ruled { padding-top: var(--space-5); }
+  .persona .who { grid-column: 1 / -1; grid-row: auto; justify-items: start; text-align: left; }
+  .persona .portrait { width: 50%; }
+  .persona .say, .traits { grid-column: 1 / -1; }
+  /* personas on phones: the quote and the column titles one step down, so they don't compete with the section title */
+  .persona .say, .traits .head p { font-size: var(--small); line-height: var(--small-lh); }
+  .traits .head p { font-weight: 500; }
+  /* the name on the left, "main persona" on the right margin */
+  .persona .who-name { justify-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  /* project facts (project, role, timeline): the small size, label grey and value ink */
+  .meta dd { font-size: var(--small); line-height: var(--small-lh); }
+  .meta dt { margin-bottom: var(--space-1); }
+  .viewer img { max-width: calc(100vw - 2 * var(--margin)); }
+  .traits { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); }
+  .traits .row > :first-child { grid-column: 1; }
+  .traits .row > :last-child  { grid-column: 2; }
+  .flow { --flow-cols: var(--cols); padding-block: var(--space-5); }
+  .frames { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: 0; }
+  .flows-next, .flows-prev { top: var(--space-5); transform: translateY(calc((var(--body-lh) - var(--space-6)) / 2)); }
+  .flows-prev { left: auto; right: calc(var(--pad-r) + var(--space-6)); }
+  .flow h4 { grid-column: 1 / -1; padding-right: calc(2 * var(--space-6)); }
+  .flows { margin-bottom: var(--space-7); }
+  .row-4 { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .stack { gap: var(--space-3); }
+  .tickets { gap: var(--space-2); }
+  .case-end { margin-top: 0; }
+  .contact-me { width: 50%; }
+  .get-in-touch, .next-project { grid-column: 1 / -1; }
+
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .meta-role { grid-column: 1 / span 4; }
+  .meta-timeline { grid-column: 5 / span 4; }
+}
+
+@media (max-width: 374px) {   /* narrow phones: the four links keep room to breathe */
+  .hero .hero-links { font-size: var(--small); line-height: var(--small-lh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --move: 0.01s; --quick: 0.01s; }
+}
