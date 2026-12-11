@@ -175,6 +175,15 @@ html, body { height: 100%; overflow: hidden; }
 .rail .title, .rail .kind { transition: opacity var(--quick) var(--ease); }
 .rail .thumb { display: none; }
 @media (hover: hover) { .rail a:hover, .rail button:hover { color: var(--muted); } }   /* on phones a tap isn't a hover: the tapped number doesn't stay grey */
+/* a project that isn't ready: all grey, and its type gives way to "Coming soon" on hover, focus or tap */
+.rail .soon { width: 100%; color: var(--muted); cursor: default; }
+.rail .soon .kind-soon { display: none; color: var(--ink); }
+.rail .soon.show .kind-type, .rail .soon:focus-visible .kind-type { display: none; }
+.rail .soon.show .kind-soon, .rail .soon:focus-visible .kind-soon { display: inline; }
+@media (hover: hover) {
+  .rail .soon:hover .kind-type { display: none; }
+  .rail .soon:hover .kind-soon { display: inline; }
+}
 .rail .home-v, .rail .close { display: none; }
 .home { position: relative; }   /* "↑ Go back" is the same size as the project titles, like "Recent projects ↓" on the landing */
 .home-h { display: flex; gap: var(--space-4); }
